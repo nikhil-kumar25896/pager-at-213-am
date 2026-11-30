@@ -3,7 +3,7 @@ globalThis.PAGER_CASES = [
     id: "checkout-slowdown",
     title: "The checkout slowdown",
     service: "checkout-api",
-    alert: "Checkout p95 latency hit 2.8 s.",
+    alert: "Checkout p95 just hit 2.8 s. The release engineer asks, “Should I roll back?”",
     brief: "Orders still go through, but shoppers are waiting. A checkout release just finished. The release engineer is awake and ready to roll it back.",
     clues: [
       {
@@ -17,7 +17,7 @@ globalThis.PAGER_CASES = [
           "02:09   p95   2.6 s",
           "02:13   p95   2.8 s",
         ],
-        finding: "The first jump came at 02:05. The curve barely moved when the release landed.",
+        finding: "Start at 190 ms. Which minute first stands out from that baseline?",
       },
       {
         id: "rollout",
@@ -30,7 +30,7 @@ globalThis.PAGER_CASES = [
           "02:10   v48 p95   2.7 s",
           "02:11   All pods on v48",
         ],
-        finding: "Old and new pods took the same time to process orders during the rollout.",
+        finding: "At 02:10 both versions were serving shoppers. Compare their p95 values.",
       },
       {
         id: "trace",
@@ -43,7 +43,7 @@ globalThis.PAGER_CASES = [
           "  waiting on row lock    2,591 ms",
           "charge_card                 92 ms",
         ],
-        finding: "Almost the entire request was spent waiting for another transaction to release a stock row.",
+        finding: "The indented row is part of reserve_stock. How much time is left once you subtract that wait?",
       },
       {
         id: "locks",
@@ -56,7 +56,7 @@ globalThis.PAGER_CASES = [
           "Waiters  37 checkout transactions",
           "Current lock age   2.4 s",
         ],
-        finding: "Thirty-seven checkouts are queued behind the same inventory worker.",
+        finding: "Read the holder’s process name. Who has to finish before the waiters can continue?",
       },
       {
         id: "jobs",
@@ -69,7 +69,7 @@ globalThis.PAGER_CASES = [
           "02:12   Batch 171 committed in 2.7 s",
           "02:12   Batch 172 started",
         ],
-        finding: "Each batch keeps the stock rows it updates locked for several seconds. Shoppers waiting on those rows can continue when the batch commits.",
+        finding: "Look at the time for one batch to commit. What else might need those stock rows during that window?",
       },
       {
         id: "load",
@@ -82,7 +82,7 @@ globalThis.PAGER_CASES = [
           "Checkout CPU   31%",
           "Checkout request queue   0",
         ],
-        finding: "Order volume, CPU load, and card processing time are all within their usual range.",
+        finding: "Compare orders per minute and card timing across the two samples. Which changed enough to explain the delay?",
       },
     ],
     diagnoses: [
@@ -92,7 +92,7 @@ globalThis.PAGER_CASES = [
       { id: "traffic", label: "A rush of shoppers overwhelmed checkout" },
     ],
     answer: "inventory-lock",
-    explanation: "The inventory job updated stock in batches. Each batch locked popular items for several seconds while shoppers waited to reserve them. The latency spike started four minutes before the new checkout code served its first request.",
+    explanation: "Shoppers queued behind an inventory job that locked popular items while it updated them. Checkout slowed at 02:05. The release first served traffic at 02:09, four minutes later. A rollback would have left the inventory job running.",
     timeline: [
       { time: "02:04", text: "Inventory reconciliation opens a transaction and starts updating stock." },
       { time: "02:05", text: "Checkout p95 jumps as orders queue behind locked stock rows." },
@@ -110,16 +110,16 @@ globalThis.PAGER_CASES = [
     clues: [
       {
         id: "queue-depth",
-        title: "Queue depths",
+        title: "Resize backlog",
         kind: "Metrics",
-        summary: "Locate the waiting jobs.",
+        summary: "Check how many jobs are waiting or in progress.",
         entries: [
-          "02:01   thumbs.v1     0 jobs",
-          "02:01   thumbs.v2     0 jobs",
-          "02:12   thumbs.v1     0 jobs",
-          "02:12   thumbs.v2   704 jobs",
+          "All resize queues combined",
+          "02:01   Ready    0   In flight   0",
+          "02:07   Ready  309   In flight   0",
+          "02:12   Ready  704   In flight   0",
         ],
-        finding: "Every waiting job is in thumbs.v2. The oldest has been there since 02:02.",
+        finding: "Ready jobs are waiting to be picked up. In-flight jobs have reached a worker. Which count grows?",
       },
       {
         id: "worker-log",
@@ -132,7 +132,7 @@ globalThis.PAGER_CASES = [
           "02:12   Poll timeout · no messages",
           "02:12   Active workers   0 of 8",
         ],
-        finding: "All eight workers are alive. They keep asking thumbs.v1 for work and receive nothing.",
+        finding: "A poll timeout means the worker asked for work and heard nothing. Keep the subscription name handy.",
       },
       {
         id: "upload-trace",
@@ -145,20 +145,19 @@ globalThis.PAGER_CASES = [
           "02:10   Broker acknowledged job 4611",
           "02:10   POST /photos returned 201",
         ],
-        finding: "The original photo and its resize job both reached storage. The broker accepted the job on thumbs.v2.",
+        finding: "The broker acknowledged the job. Where would a worker have to look to receive it?",
       },
       {
         id: "config",
-        title: "Routing change",
+        title: "Change history",
         kind: "Events",
-        summary: "Inspect the queue migration.",
+        summary: "See what changed around the first missing image.",
         entries: [
-          "02:01   Upload service config applied",
-          "        output queue = thumbs.v2",
-          "02:01   Worker config rollout deferred",
-          "        input queue = thumbs.v1",
+          "01:57   Avatar CDN cache purge completed",
+          "02:01   Upload API settings r18 applied",
+          "02:03   Media worker health check passed",
         ],
-        finding: "The migration changed where uploads send work. The worker rollout was deferred to the next maintenance window.",
+        finding: "The change log gives you two leads. Which one could you test by tracing a single upload?",
       },
       {
         id: "origin",
@@ -171,7 +170,7 @@ globalThis.PAGER_CASES = [
           "Old thumbnail at origin   200 OK",
           "Old thumbnail at CDN      200 OK",
         ],
-        finding: "The new thumbnail is missing at the origin itself. Existing thumbnails still serve normally.",
+        finding: "The origin is where the CDN fetches an image. What would it get for this new thumbnail?",
       },
       {
         id: "worker-capacity",
@@ -184,7 +183,7 @@ globalThis.PAGER_CASES = [
           "Since 02:02   Crashes    0",
           "Since 02:02   Decode errors   0",
         ],
-        finding: "The fleet has spare capacity. No worker has reported a bad image.",
+        finding: "How would you expect CPU usage or crash counts to look if the workers were struggling to decode images?",
       },
     ],
     diagnoses: [
@@ -206,9 +205,10 @@ globalThis.PAGER_CASES = [
   {
     id: "failed-exports",
     title: "The midnight exports",
+    bonus: true,
     service: "export-worker",
-    alert: "Every new report export is failing.",
-    brief: "The monthly statements are due by morning. Every export fails on its first write, but the scratch disk dashboard shows 42 GiB free.",
+    alert: "Exports are failing with 42 GiB free. A worker can append to an existing file. Creating an empty file fails.",
+    brief: "The monthly statements are due by morning. The scratch disk has 42 GiB free. A worker can append to an existing file. Why can’t it create an empty one?",
     clues: [
       {
         id: "export-log",
@@ -221,7 +221,7 @@ globalThis.PAGER_CASES = [
           "02:07   ENOSPC · no space left on device",
           "02:07   No upload attempted",
         ],
-        finding: "Creating an empty local file fails before the worker renders a report or contacts the bucket.",
+        finding: "ENOSPC means “no space left on device.” Which operation actually returned it?",
       },
       {
         id: "disk",
@@ -234,7 +234,7 @@ globalThis.PAGER_CASES = [
           "Inodes used        8,388,608 / 8,388,608",
           "Free inodes        0",
         ],
-        finding: "There are bytes available, but every inode is assigned. The filesystem needs one for each new file.",
+        finding: "The first counter measures bytes. The second counts file records. Creating an empty file still needs a record.",
       },
       {
         id: "scratch",
@@ -247,7 +247,7 @@ globalThis.PAGER_CASES = [
           "Oldest marker      6 days old",
           "Expected retention   1 hour",
         ],
-        finding: "Millions of empty progress markers survived past their expiry. Even an empty file uses an inode.",
+        finding: "An empty marker still has its own name on disk. Compare the number of names with the median file size.",
       },
       {
         id: "cleanup",
@@ -259,20 +259,19 @@ globalThis.PAGER_CASES = [
           "Since then   Scheduled runs   0",
           "02:00        Marker creation still active",
         ],
-        finding: "Cleanup was paused during maintenance six days ago. Export workers have kept creating progress markers since then.",
+        finding: "Think about how many nightly runs have happened since someone last cleared the markers.",
       },
       {
         id: "mount",
         title: "Volume check",
         kind: "Logs",
-        summary: "Test the scratch mount from a worker.",
+        summary: "See what happens when a worker removes a test file.",
         entries: [
-          "Mount options               rw",
-          "Append to existing file     OK",
-          "Create empty file           ENOSPC",
-          "Filesystem I/O errors       0",
+          "02:12   Remove empty probe file   OK",
+          "        Create empty file A       OK",
+          "        Create empty file B       ENOSPC",
         ],
-        finding: "The mount still accepts writes to existing files. Only creating a new file fails.",
+        finding: "Removing an empty file bought the probe exactly one successful creation. What resource did it free?",
       },
       {
         id: "bucket",
@@ -284,7 +283,7 @@ globalThis.PAGER_CASES = [
           "02:12   Storage health       Available",
           "Since 02:07   Quota errors   0",
         ],
-        finding: "A test upload using the export worker’s bucket credentials succeeds.",
+        finding: "A synthetic upload sends a test object straight to the bucket. Did the bucket accept it?",
       },
     ],
     diagnoses: [

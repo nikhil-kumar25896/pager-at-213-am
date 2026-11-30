@@ -76,6 +76,7 @@
     valueAt('#case-title', current.title);
     valueAt('#case-brief', current.brief);
     valueAt('#case-service', current.service);
+    valueAt('#case-label', current.bonus ? 'BONUS CASE' : 'CASE');
     valueAt('#case-number', number(current));
     valueAt('#case-total', String(cases.length).padStart(3, '0'));
     valueAt('#ack-label', progress.phase === 'result' ? 'Read debrief' : progress.phase ? 'Resume investigation' : 'Acknowledge page');
@@ -123,7 +124,10 @@
     if (!clue) return `<div class="evidence-empty"><span class="clue-icon">${icon('radio')}</span><h2>Awaiting evidence</h2><p>Inspect a source to see what happened. Each new source uses one of your three clues.</p></div>`;
     return `<div class="panel-heading"><p class="eyebrow">${escape(clue.kind)}</p><h2 id="evidence-title" tabindex="-1">${escape(clue.title)}</h2></div>
       <ul class="evidence-log">${clue.entries.map((entry) => `<li><code>${escape(entry)}</code></li>`).join('')}</ul>
-      <p class="finding"><strong>Reading</strong> ${escape(clue.finding)}</p>`;
+      <details class="clue-hint">
+        <summary><span class="hint-closed">Show hint</span><span class="hint-open">Hide hint</span></summary>
+        <p>${escape(clue.finding)}</p>
+      </details>`;
   }
 
   function investigation() {
@@ -185,7 +189,7 @@
       const status = readProgress(incident).phase;
       const statusLabel = status === 'result' ? 'Closed' : status ? 'In progress' : 'Unopened';
       return `<button type="button" class="archive-case" data-action="choose-case" data-id="${escape(incident.id)}">
-        <span class="archive-case-id">${code(incident)}</span><span class="archive-case-copy"><strong>${escape(incident.title)}</strong><small>${escape(incident.service)}</small></span><span class="archive-status">${statusLabel}</span></button>`;
+        <span class="archive-case-id">${code(incident)}</span><span class="archive-case-copy"><strong>${escape(incident.title)}</strong><small>${incident.bonus ? 'Bonus case · ' : ''}${escape(incident.service)}</small></span><span class="archive-status">${statusLabel}</span></button>`;
     }).join('');
   }
 

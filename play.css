@@ -57,7 +57,7 @@
 .result-panel > p,
 .timeline-item span,
 .evidence-empty p,
-.finding {
+.clue-hint p {
   font-size: 1rem;
   line-height: 1.6;
   overflow-wrap: anywhere;
@@ -279,14 +279,32 @@
   tab-size: 2;
 }
 
-.finding {
-  margin: 0;
-  padding: 1rem clamp(1.125rem, 2.3vw, 1.75rem) 1.25rem;
+.clue-hint {
+  padding-inline: clamp(1.125rem, 2.3vw, 1.75rem);
   border-top: 1px solid var(--line);
+}
+
+.clue-hint summary {
+  width: fit-content;
+  padding-block: .8rem;
+  font: 600 .875rem/1.5 var(--mono);
+  color: var(--mint);
+  cursor: pointer;
+}
+
+.clue-hint summary:focus-visible {
+  outline: 2px solid var(--mint);
+  outline-offset: 2px;
+}
+
+.clue-hint:not([open]) .hint-open,
+.clue-hint[open] .hint-closed { display: none }
+
+.clue-hint p {
+  margin: 0 0 1rem;
   color: var(--muted);
 }
 
-.finding strong,
 .your-call strong {
   display: block;
   margin-bottom: .24rem;

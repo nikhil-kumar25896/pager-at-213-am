@@ -8,7 +8,7 @@ Checkout is crawling. A release just went out. The engineer who shipped it is aw
 
 ## How to play
 
-1. Acknowledge the page and inspect up to three of the six evidence sources. You can reread an opened source for free.
+1. Acknowledge the page and inspect up to three of the six evidence sources. Reread a source or select **Show hint** for a nudge. Both are free.
 2. Pick a cause and submit your diagnosis. The debrief shows what actually happened, minute by minute.
 3. Copy a spoiler-free result to challenge a friend, or open **Case files** for your next incident.
 
