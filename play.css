@@ -1,0 +1,453 @@
+.play-view {
+  --play-surface: #1b1a28;
+  --play-recess: #12121e;
+  --play-selection: #29233b;
+  padding-block: clamp(2rem, 5vw, 4.25rem) clamp(2.5rem, 6vw, 4.5rem);
+  color: var(--ink);
+}
+
+.play-header {
+  position: relative;
+  margin-bottom: clamp(1.5rem, 3.5vw, 2.5rem);
+  padding: 1.4rem 0 0;
+  border-top: 1px solid var(--line);
+}
+
+.play-header::before {
+  position: absolute;
+  inset: -2px auto auto 0;
+  width: 3.25rem;
+  height: 3px;
+  background: repeating-linear-gradient(90deg, var(--lilac) 0 6px, transparent 6px 9px);
+  content: "";
+}
+
+.play-view .eyebrow,
+.archive-case-id,
+.archive-status,
+.clue-state,
+.clue-count,
+.result-status {
+  font-family: var(--mono);
+  font-size: .8rem;
+  line-height: 1.5;
+}
+
+.play-view .eyebrow {
+  margin: 0;
+  color: var(--lilac);
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.play-header .eyebrow span {
+  margin-inline: .4rem;
+  color: var(--faint);
+}
+
+.play-header h1 {
+  margin: .4rem 0 .55rem;
+  font: 700 clamp(2rem, 5vw, 3.8rem)/1.08 var(--sans);
+  letter-spacing: -.047em;
+  overflow-wrap: anywhere;
+}
+
+.play-header > p:last-child,
+.result-panel > p,
+.timeline-item span,
+.evidence-empty p,
+.finding {
+  font-size: 1rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.play-header > p:last-child {
+  max-width: 58ch;
+  margin: 0;
+  color: var(--muted);
+  font-size: 1.075rem;
+}
+
+.play-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(1rem, 2.1vw, 1.6rem);
+}
+
+.clue-panel,
+.evidence-panel,
+.diagnosis-panel,
+.result-panel,
+.timeline-panel {
+  min-width: 0;
+  padding: clamp(1.125rem, 2.3vw, 1.75rem);
+  border: 1px solid var(--line);
+  border-radius: .75rem;
+  background: var(--panel);
+}
+
+.panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .4rem .75rem;
+  margin-bottom: 1.1rem;
+}
+
+.play-view h2,
+.diagnosis-panel legend {
+  margin: 0;
+  color: var(--ink);
+  font: 700 clamp(1.16rem, 2vw, 1.5rem)/1.25 var(--sans);
+  letter-spacing: -.025em;
+}
+
+.clue-count {
+  color: var(--mint);
+  white-space: nowrap;
+}
+
+.clue-list,
+.evidence-log,
+.timeline {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.clue-list,
+.diagnosis-options,
+.archive-list {
+  display: grid;
+  gap: .55rem;
+}
+
+.clue-card,
+.archive-case,
+.diagnosis-option {
+  display: grid;
+  align-items: center;
+  gap: .8rem;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: .8rem .85rem;
+  border: 1px solid var(--line);
+  border-radius: .45rem;
+  background: var(--play-surface, #1b1a28);
+  color: var(--ink);
+  font-family: var(--sans);
+  text-align: left;
+  cursor: pointer;
+}
+
+.clue-card { grid-template-columns: auto minmax(0, 1fr) auto }
+
+.clue-icon,
+.option-letter {
+  display: grid;
+  width: 2.2rem;
+  height: 2.2rem;
+  place-items: center;
+  border: 1px solid #494058;
+  border-radius: .38rem;
+  background: #2a2538;
+  color: var(--lilac);
+}
+
+.clue-copy,
+.archive-case-copy {
+  display: grid;
+  gap: .18rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.clue-copy strong,
+.archive-case-copy strong {
+  font-size: 1rem;
+  line-height: 1.3;
+}
+
+.clue-copy small,
+.archive-case-copy small {
+  color: var(--muted);
+  font-size: .875rem;
+  line-height: 1.4;
+}
+
+.clue-state,
+.archive-status {
+  color: var(--muted);
+}
+
+@media (hover: hover) {
+  .clue-card:not(:disabled):hover,
+  .archive-case:hover,
+  .diagnosis-option:hover {
+    border-color: var(--lilac);
+    background: #242132;
+  }
+}
+
+.clue-card.is-open .clue-state { color: var(--mint) }
+
+.clue-card.is-selected,
+.diagnosis-option:has(input:checked) {
+  border-color: var(--lilac);
+  background: var(--play-selection);
+  box-shadow: inset 3px 0 var(--lilac);
+}
+
+.clue-card.is-selected .clue-icon {
+  border-color: var(--lilac);
+}
+
+.clue-card:disabled {
+  border-style: dashed;
+  background: transparent;
+  color: var(--muted);
+  cursor: default;
+}
+
+.clue-card:disabled .clue-icon {
+  border-color: var(--line);
+  background: transparent;
+  color: var(--muted);
+}
+
+.evidence-panel {
+  padding: 0;
+  background: var(--play-recess);
+}
+
+.evidence-panel .panel-heading {
+  display: grid;
+  justify-content: start;
+  gap: .3rem;
+  margin-bottom: 0;
+  padding: 1.25rem clamp(1.125rem, 2.3vw, 1.75rem);
+  border-bottom: 1px solid var(--line);
+}
+
+.evidence-empty {
+  display: grid;
+  min-height: clamp(16rem, 34vw, 23rem);
+  place-content: center;
+  justify-items: center;
+  padding: 1.25rem;
+  border-radius: inherit;
+  background-image: radial-gradient(circle, #353244 1px, transparent 1.1px);
+  background-size: 14px 14px;
+  text-align: center;
+}
+
+.evidence-empty .clue-icon {
+  width: 3rem;
+  height: 3rem;
+  margin-bottom: .9rem;
+  border-style: dashed;
+  background: var(--play-recess);
+}
+
+.evidence-empty p {
+  max-width: 33ch;
+  margin: .45rem 0 0;
+  color: var(--muted);
+}
+
+.evidence-log {
+  padding: .7rem clamp(1.125rem, 2.3vw, 1.75rem);
+}
+
+.evidence-log li {
+  padding-block: .65rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.evidence-log li:last-child { border-bottom: 0 }
+
+.evidence-log code {
+  color: var(--ink);
+  font: .92rem/1.6 var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  tab-size: 2;
+}
+
+.finding {
+  margin: 0;
+  padding: 1rem clamp(1.125rem, 2.3vw, 1.75rem) 1.25rem;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+}
+
+.finding strong,
+.your-call strong {
+  display: block;
+  margin-bottom: .24rem;
+  color: var(--mint);
+  font: 600 .8rem/1.55 var(--mono);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.play-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .75rem 1rem;
+  margin-top: 1.4rem;
+}
+
+.action-hint,
+.share-status {
+  color: var(--muted);
+  font: .875rem/1.5 var(--sans);
+}
+
+.diagnosis-panel {
+  max-width: 46rem;
+}
+
+.diagnosis-panel fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.diagnosis-panel legend {
+  margin-bottom: 1.05rem;
+  padding: 0;
+}
+
+.diagnosis-option {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  min-height: 3.8rem;
+  font-size: 1rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.diagnosis-option input {
+  grid-area: 1 / 3;
+  width: 1.1rem;
+  height: 1.1rem;
+  margin: 0;
+  accent-color: var(--lilac);
+  cursor: pointer;
+}
+
+.option-letter {
+  grid-area: 1 / 1;
+  font: 600 .95rem/1 var(--mono);
+}
+
+.diagnosis-option:has(input:focus-visible) {
+  outline: 2px solid var(--mint);
+  outline-offset: 3px;
+}
+
+.play-actions .button-primary:disabled {
+  opacity: .5;
+  cursor: default;
+}
+
+.result-panel { border-top: 2px solid var(--lilac) }
+.result-panel:has(.is-correct) { border-top-color: var(--mint) }
+
+.result-panel .result-status {
+  margin: 0 0 .68rem;
+  font: 600 .82rem/1.6 var(--mono);
+  letter-spacing: .015em;
+}
+
+.result-status.is-correct { color: var(--mint) }
+.result-status.is-missed { color: #f0b293 }
+.result-panel h2 { font-size: clamp(1.45rem, 2.6vw, 2rem) }
+.result-panel > p:last-child { margin: .8rem 0 0; color: var(--muted) }
+.your-call { margin: 1.15rem 0 0 }
+.your-call strong { color: #f0b293 }
+
+.timeline-item {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 1rem;
+  margin-left: .16rem;
+  padding: 0 0 1rem 1.2rem;
+  border-left: 1px solid var(--line);
+}
+
+.timeline-item:last-child {
+  padding-bottom: 0;
+  border-left-color: transparent;
+}
+
+.timeline-item::before {
+  position: absolute;
+  top: .54rem;
+  left: -3px;
+  width: 5px;
+  height: 5px;
+  background: var(--lilac);
+  content: "";
+}
+
+.timeline-item time {
+  padding-top: .15rem;
+  color: var(--lilac);
+  font: .875rem/1.5 var(--mono);
+}
+
+.timeline-item span { color: var(--muted) }
+.share-status { margin: .6rem 0 0 }
+.share-status:empty { margin: 0 }
+
+.share-text {
+  display: block;
+  width: min(100%, 38rem);
+  box-sizing: border-box;
+  margin-top: .6rem;
+  padding: .7rem;
+  border: 1px solid var(--line);
+  border-radius: .4rem;
+  background: var(--play-recess);
+  color: var(--ink);
+  font: 1rem/1.5 var(--mono);
+  resize: vertical;
+}
+
+.archive-case {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  min-height: 4.5rem;
+}
+
+.archive-case-id { color: var(--lilac) }
+.archive-case-copy small { font-family: var(--mono) }
+
+@media (max-width: 53rem) {
+  .play-grid { grid-template-columns: minmax(0, 1fr) }
+  .evidence-empty { min-height: 11rem }
+}
+
+@media (max-width: 34rem) {
+  .clue-card {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: .25rem .65rem;
+  }
+
+  .clue-card .clue-icon { grid-row: 1 / 3 }
+  .clue-card .clue-state { grid-column: 2 }
+  .action-hint { flex-basis: 100% }
+  .timeline-item { gap: .6rem; padding-left: .8rem }
+  .archive-case { grid-template-columns: minmax(0, 1fr) auto; gap: .2rem .5rem }
+  .archive-case-id { grid-area: 1 / 1 }
+  .archive-status { grid-area: 1 / 2 }
+  .archive-case-copy { grid-area: 2 / 1 / 3 / 3 }
+}
